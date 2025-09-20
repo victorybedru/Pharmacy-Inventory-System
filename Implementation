@@ -1,0 +1,294 @@
+-- Table creation part
+-- Create Branch table
+CREATE TABLE Branch (
+    BranchID INTEGER PRIMARY KEY,
+    BranchName VARCHAR(100) NOT NULL,
+    Location VARCHAR(255) NOT NULL,
+    PhoneNumber VARCHAR(20)
+);
+
+-- Create Medicine table
+CREATE TABLE Medicine (
+    MedicineID INTEGER PRIMARY KEY,
+    Name VARCHAR(100) NOT NULL,
+    Form VARCHAR(50),
+    Strength VARCHAR(50)
+);
+
+-- Create Supplier table
+CREATE TABLE Supplier (
+    SupplierID INTEGER PRIMARY KEY,
+    SupplierName VARCHAR(100) NOT NULL,
+    PhoneNumber VARCHAR(20),
+    Address VARCHAR(255)
+);
+
+-- Create InventoryItem table
+CREATE TABLE InventoryItem (
+    InventoryID INTEGER PRIMARY KEY,
+    MedicineID INTEGER NOT NULL,
+    BranchID INTEGER NOT NULL,
+    ExpiryDate DATE NOT NULL,
+    Quantity INTEGER NOT NULL,
+    FOREIGN KEY (MedicineID) REFERENCES Medicine(MedicineID),
+    FOREIGN KEY (BranchID) REFERENCES Branch(BranchID)
+);
+
+-- Create Patient table
+CREATE TABLE Patient (
+    PatientID INTEGER PRIMARY KEY,
+    FullName VARCHAR(100) NOT NULL,
+    PhoneNumber VARCHAR(20),
+    Gender VARCHAR(10)
+);
+
+-- Create Employee table
+CREATE TABLE Employee (
+    UserID INTEGER PRIMARY KEY,
+    FullName VARCHAR(100) NOT NULL,
+    Role VARCHAR(50) NOT NULL,
+    BranchID INTEGER,
+    FOREIGN KEY (BranchID) REFERENCES Branch(BranchID)
+);
+
+-- Create Sale table
+CREATE TABLE Sale (
+    SaleID INTEGER PRIMARY KEY,
+    PatientID INTEGER,
+    BranchID INTEGER NOT NULL,
+    SaleDate DATE NOT NULL,
+    UserID INTEGER NOT NULL,
+    FOREIGN KEY (PatientID) REFERENCES Patient(PatientID),
+    FOREIGN KEY (BranchID) REFERENCES Branch(BranchID),
+    FOREIGN KEY (UserID) REFERENCES Employee(UserID)
+);
+
+-- Create SaleItem table
+CREATE TABLE SaleItem (
+    SaleItemID INTEGER PRIMARY KEY,
+    SaleID INTEGER NOT NULL,
+    MedicineID INTEGER NOT NULL,
+    Quantity INTEGER NOT NULL,
+    UnitPrice DECIMAL(10,2) NOT NULL,
+    TotalPrice DECIMAL(10,2) GENERATED ALWAYS AS (Quantity * UnitPrice) STORED,
+    FOREIGN KEY (SaleID) REFERENCES Sale(SaleID),
+    FOREIGN KEY (MedicineID) REFERENCES Medicine(MedicineID)
+);
+
+-- Create DisposalRecord table
+CREATE TABLE DisposalRecord (
+    DisposalID INTEGER PRIMARY KEY,
+    InventoryID INTEGER NOT NULL,
+    DisposedBy INTEGER NOT NULL,
+    DisposalDate DATE NOT NULL,
+    FOREIGN KEY (InventoryID) REFERENCES InventoryItem(InventoryID),
+    FOREIGN KEY (DisposedBy) REFERENCES Employee(UserID)
+);
+
+-- Create ExpiryAlert table
+CREATE TABLE ExpiryAlert (
+    AlertID INTEGER PRIMARY KEY,
+    InventoryID INTEGER NOT NULL,
+    AlertDate DATE NOT NULL,
+    Status VARCHAR(20) NOT NULL,
+    FOREIGN KEY (InventoryID) REFERENCES InventoryItem(InventoryID)
+);
+
+-- Datapopulation
+INSERT INTO Branch VALUES 
+(1, 'Kenema Main', 'Bole, Addis Ababa', '+251111111111'),
+(2, 'Kenema Kirkos', 'Kirkos Subcity', '+251111111112'),
+(3, 'Kenema Piassa', 'Piassa, Addis Ababa', '+251111111113'),
+(4, 'Kenema saris', 'Saris, Addis Ababa', '+251111111114'),
+(5, 'Kenema Kality', 'Kality, Addis Ababa', '+251111111115'),
+(6, 'Kenema Asko', 'Asko, Addis Ababa', '+251111111116'),
+(7, 'Kenema kebena', 'Kebena, Addis Ababa', '+251111111117'),
+(8, 'Kenema Megenagna', 'Megenagna, Addis Ababa', '+251111111118'),
+(9, 'Kenema Goro', 'Goro, Addis Ababa', '+251111111119'),
+(10, 'Kenema 4kilo', '4kilo, Addis Ababa', '+251111111120');
+SELECT * FROM Branch;
+
+INSERT INTO Medicine VALUES
+(1, 'Paracetamol', 'Tablet', '500mg'),
+(2, 'Amoxicillin', 'Capsule', '250mg'),
+(3, 'Ibuprofen', 'Tablet', '400mg'),
+(4, 'Cetirizine', 'Tablet', '10mg'),
+(5, 'Omeprazole', 'Capsule', '20mg'),
+(6, 'Metformin', 'Tablet', '500mg'),
+(7, 'Atorvastatin', 'Tablet', '40mg'),
+(8, 'Salbutamol', 'Inhaler', '100mcg/dose'),
+(9, 'Diazepam', 'Tablet', '5mg'),
+(10, 'Ciprofloxacin', 'Tablet', '500mg');
+SELECT * FROM Medicine;
+
+
+INSERT INTO Supplier VALUES
+(1, 'EPSS Main', '+251911000001', 'Addis Ababa Central Depot'),
+(2, 'MedTech Ethiopia', '+251911000002', 'Bole Industrial Zone'),
+(3, 'PharmaEthio', '+251911000003', 'Kilinto Area'),
+(4, 'Addis Pharmaceuticals', '+251911000004', 'Akaki Kality'),
+(5, 'EthioMed Supplies', '+251911000005', 'Megenagna'),
+(6, 'National Drug Agency', '+251911000006', 'Kirkos Subcity'),
+(7, 'Blue Nile Pharma', '+251911000007', 'Gulele Area'),
+(8, 'Sheba Medical Supplies', '+251911000008', 'Saris Area'),
+(9, 'Roha Pharmaceuticals', '+251911000009', 'Lebu Area'),
+(10, 'Zenith Health', '+251911000010', 'CMC Road');
+SELECT * FROM Supplier;
+
+INSERT INTO Patient VALUES
+(1001, 'Meron Abebe', '+251922111111', 'Female'),
+(1002, 'Yohannes Teshome', '+251922111112', 'Male'),
+(1003, 'Selamawit Mohammed', '+251922111113', 'Female'),
+(1004, 'Dawit Assefa', '+251922111114', 'Male'),
+(1005, 'Amina Ahmed', NULL, 'Female'),  
+(1006, 'Kaleb Girma', '+251922111115', 'Male'),
+(1007, 'Hirut Bekele', '+251922111116', 'Female'),
+(1008, 'Elias Yohannes', '+251922111117', 'Male'),
+(1009, 'Rahel Daniel', '+251922111118', 'Female'),
+(1010, 'Samuel Tadesse', '+251922111119', 'Male');
+SELECT * FROM Patient;
+
+
+INSERT INTO InventoryItem (InventoryID, MedicineID, BranchID, ExpiryDate, Quantity) VALUES
+(10001, 1, 1, '2023-12-31', 150),
+(10002, 2, 1, '2024-06-30', 80),
+(10003, 3, 2, '2024-03-15', 120),
+(10004, 4, 2, '2024-09-20', 200),
+(10005, 5, 3, '2024-01-10', 90),
+(10006, 6, 3, '2025-06-25', 110),
+(10007, 7, 1, '2024-07-18', 60),
+(10008, 8, 2, '2024-11-30', 75),
+(10009, 9, 3, '2024-04-05', 85),
+(10010, 10, 1, '2025-02-14', 95);
+
+
+
+INSERT INTO Employee VALUES
+(101, 'Dr. Alemayehu Kebede', 'Pharmacist', 1),
+(102, 'Sara Tesfaye', 'Inventory Manager', 1),
+(103, 'Mikias Wolde', 'Pharmacist', 2),
+(104, 'Eden Assefa', 'Admin', NULL),
+(105, 'Tewodros Getachew', 'Pharmacist', 3),
+(106, 'Hana Mohammed', 'Pharmacist', 2),
+(107, 'Daniel Girma', 'Inventory Manager', 3),
+(108, 'Liya Asrat', 'Pharmacist', 1),
+(109, 'Bereket Solomon', 'Pharmacist', 2),
+(110, 'Yordanos Tekle', 'Admin', NULL);
+SELECT * FROM Employee;
+
+
+INSERT INTO Sale VALUES
+(5001, 1001, 1, '2023-01-15', 101),
+(5002, 1002, 1, '2023-01-16', 101),
+(5003, 1003, 2, '2023-01-17', 103),
+(5004, 1004, 2, '2023-01-18', 103),
+(5005, 1005, 3, '2023-01-19', 105),
+(5006, 1006, 3, '2023-01-20', 105),
+(5007, 1007, 1, '2023-01-21', 101),
+(5008, NULL, 2, '2023-01-22', 103),  -- OTC sale (no patient)
+(5009, 1009, 3, '2023-01-23', 105),
+(5010, 1010, 1, '2023-01-24', 101);
+SELECT * FROM Sale;
+
+INSERT INTO SaleItem VALUES
+(7001, 5001, 1, 2, 5.00),  
+(7002, 5001, 2, 1, 15.00),   
+(7003, 5002, 3, 3, 8.00),
+(7004, 5003, 4, 1, 12.50),
+(7005, 5004, 5, 2, 20.00),
+(7006, 5005, 6, 1, 18.00),
+(7007, 5006, 7, 1, 45.00),
+(7008, 5007, 8, 1, 25.00),
+(7009, 5008, 9, 2, 30.00),
+(7010, 5009, 10, 1, 22.00),
+(7011, 5010, 1, 5, 5.00); 
+SELECT * FROM SaleItem;
+
+
+INSERT INTO DisposalRecord VALUES
+(9001, 10001, 102, '2023-01-10'),  
+(9002, 10003, 102, '2023-01-12'),
+(9003, 10005, 107, '2023-01-15'),  
+(9004, 10007, 102, '2023-02-20'),
+(9005, 10002, 107, '2023-03-05'),
+(9006, 10004, 102, '2023-03-18'),
+(9007, 10006, 107, '2023-04-22'),
+(9008, 10008, 102, '2023-05-30'),
+(9009, 10009, 107, '2023-06-11'),
+(9010, 10010, 102, '2023-07-09');
+SELECT * FROM DisposalRecord;
+
+-- The 10 Queries
+-- 1. Find medicines expiring in the next 30 days:
+SELECT m.Name, i.ExpiryDate, i.Quantity, b.BranchName
+FROM Medicine m
+JOIN InventoryItem i ON m.MedicineID = i.MedicineID
+JOIN Branch b ON i.BranchID = b.BranchID
+WHERE i.ExpiryDate BETWEEN CURRENT_DATE AND (CURRENT_DATE + INTERVAL '30 days');
+
+-- 2.Sales report by branch (using LEFT JOIN to include branches with no sales): 
+SELECT 
+  b.BranchName, 
+  COUNT(s.SaleID) AS TotalSales, 
+  COALESCE(SUM(si.TotalPrice), 0) AS Revenue
+FROM Branch b
+LEFT JOIN Sale s ON b.BranchID = s.BranchID
+LEFT JOIN SaleItem si ON s.SaleID = si.SaleID
+GROUP BY b.BranchName;
+
+-- 3. 
+SELECT 
+  m.Name, 
+  COALESCE(SUM(i.Quantity), 0) AS TotalStock
+FROM Medicine m
+LEFT JOIN InventoryItem i ON m.MedicineID = i.MedicineID
+GROUP BY m.Name;
+-- 4. Most sold medicines:
+SELECT m.Name, SUM(si.Quantity) AS TotalSold
+FROM Medicine m
+JOIN SaleItem si ON m.MedicineID = si.MedicineID
+GROUP BY m.Name
+ORDER BY TotalSold DESC
+LIMIT 5;
+-- 5. Patients with their purchases (RIGHT JOIN to include all patients):
+SELECT p.FullName, COUNT(s.SaleID) AS PurchaseCount
+FROM Sale s
+RIGHT JOIN Patient p ON s.PatientID = p.PatientID
+GROUP BY p.FullName;
+-- 6. Update medicine quantity after sale:
+UPDATE InventoryItem
+SET Quantity = Quantity - 10
+WHERE InventoryID = 10001;
+-- 7. Delete expired medicines:
+DELETE FROM InventoryItem
+WHERE ExpiryDate < CURRENT_DATE;
+-- 8. Add new medicine:
+INSERT INTO Medicine (MedicineID, Name, Form, Strength)
+VALUES (6, 'Metformin', 'Tablet', '500mg');
+-- 9 To see which branches have which medicines.
+SELECT b.BranchName, m.Name AS Medicine
+FROM InventoryItem i
+JOIN Medicine m ON i.MedicineID = m.MedicineID
+JOIN Branch b ON i.BranchID = b.BranchID
+ORDER BY b.BranchName, m.Name;
+
+-- 10. Generate expiry alerts:
+SELECT InventoryID, CURRENT_DATE, 'Active' AS AlertStatus
+FROM InventoryItem
+WHERE ExpiryDate BETWEEN CURRENT_DATE AND (CURRENT_DATE + INTERVAL '60 days');
+
+--Additional Queries
+--Indexing Strategy:
+    --Create indexes on frequently queried columns:
+   CREATE INDEX idx_medicine_name ON Medicine(Name);
+   CREATE INDEX idx_inventory_expiry ON InventoryItem(ExpiryDate);
+   
+--Views for Common Reports:
+   CREATE VIEW ExpiryReport AS
+   SELECT m.Name, i.ExpiryDate, b.BranchName
+   FROM Medicine m
+   JOIN InventoryItem i ON m.MedicineID = i.MedicineID
+   JOIN Branch b ON i.BranchID = b.BranchID
+   WHERE i.ExpiryDate BETWEEN CURRENT_DATE AND (CURRENT_DATE + INTERVAL '90 days');
+
+
